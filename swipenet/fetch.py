@@ -29,16 +29,16 @@ FILES = {
 }
 
 
-def verify(path: Path) -> None:
+def verify(path: Path, files: dict = FILES) -> None:
     with path.open("rb") as source:
         actual = hashlib.file_digest(source, "sha256").hexdigest()
-    if actual != FILES[path.name][2]:
+    if actual != files[path.name][2]:
         raise ValueError(f"Checksum mismatch for {path}. Move it aside and rerun the fetch.")
 
 
-def fetch(directory: Path = RAW) -> None:
+def fetch(directory: Path = RAW, files: dict = FILES) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    for name, (remote, limit, _) in FILES.items():
+    for name, (remote, limit, _) in files.items():
         dest = directory / name
         if not dest.exists():
             with TemporaryDirectory(dir=directory) as tmp:
@@ -50,10 +50,10 @@ def fetch(directory: Path = RAW) -> None:
                 if limit:
                     cmd += ["--range", f"0-{limit - 1}"]
                 subprocess.run(cmd + [f"{BASE}/{remote}", "-o", str(part)], check=True)
-                verify(part)
+                verify(part, files)
                 part.replace(dest)
         else:
-            verify(dest)
+            verify(dest, files)
         print(f"Verified {dest}")
 
 

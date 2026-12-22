@@ -1,0 +1,28 @@
+{
+  "seed": 42,
+  "torch": "2.9.1",
+  "python": "3.12.3",
+  "numpy": "2.2.6",
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "device": "mps",
+  "threads": 4,
+  "batch_size": 256,
+  "updates_per_epoch": 196,
+  "epochs": 12,
+  "optimizer": "AdamW",
+  "learning_rate": 0.004,
+  "min_lr": 0.0003,
+  "schedule": "cosine",
+  "clip_norm": 5,
+  "steps": 32,
+  "hidden": 64,
+  "layers": 1,
+  "bidirectional": true,
+  "classes": 27,
+  "parameters": 53659,
+  "real_fraction": {
+    "synthetic": 0,
+    "mixed_small": 0.5,
+    "mixed_large": 0.5
+  }
+}

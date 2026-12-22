@@ -1,0 +1,10 @@
+{
+  "onnx": "1.20.0",
+  "onnxruntime": "1.23.2",
+  "rows": 1272,
+  "ordered_top3_matches": 1272,
+  "max_abs_logit_difference": 9.5367431640625e-06,
+  "model": "mixed_large",
+  "bytes": 223185,
+  "opset": 17
+}

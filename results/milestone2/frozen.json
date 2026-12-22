@@ -1,0 +1,29 @@
+{
+  "revision": "d71bf5fd7f45b3e7c2ed2d76a21b0dbd3b4ba566",
+  "test_sha256": "d4e42e34ced1cae925a5ec94672bdaf48b4532598a1e39d72884f9c7b588721e",
+  "dictionary_sha256": "c58e129cc8e99287a557a81d66e4cf74fbe07aea5a0818730b5fb09520eee1a2",
+  "shortlist": 64,
+  "source_sha256": {
+    "futo.py": "dc87300f0876448c076c570748bc34559ab3a728e5c4a3d7222ec84703160a6e",
+    "trajectory.py": "8ae7d66ba4acdadd56b49eebff9ccf798b79cda492aa3c61ce4ee59a7d795795",
+    "network.py": "743b3dcee873ee9edd90b31912b2366823d00ccd5400f3c256e78b48e5ddda77",
+    "ranking.py": "bf77e93e8cec54e9d9849222f6f751f239ae316a1700d3800828978eea7c4461",
+    "validate.py": "6a093a41ccd1a6e08345249423bbf847a9d656c316660b9abaf3f89bb9cae34a",
+    "final.py": "629b187c6844242b1bd698cad4fed945949b8b5cbb1352bb84157c9e7d9d9638"
+  },
+  "run_sha256": {
+    "config.json": "efa4f0defac8d04deb2c944f7e68f5a71301678e297c2877b1942ff98822702a",
+    "validation.json": "35629c89a214b2c4bdd2bad08bff525eacecc2f2f8b52233b7ea540e9a73c205",
+    "swipenet.onnx": "3bc4b519202210f231adb9e0fd62ad058bf918d92dda9f41396401222fb6528c"
+  },
+  "models": {
+    "synthetic": {
+      "epoch": 4,
+      "sha256": "5a65229185678c031fc0d622bf928ce1b6684ee421ad024094d62705fca0b621"
+    },
+    "mixed_large": {
+      "epoch": 11,
+      "sha256": "02bf5de11ca3a26ccfdf347ed1c41ca50f969f47b57432ed4387897963e8e568"
+    }
+  }
+}

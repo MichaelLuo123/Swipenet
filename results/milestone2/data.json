@@ -1,0 +1,31 @@
+{
+  "real": {
+    "complete_records": 34733,
+    "discarded_partial_tail": true,
+    "sessions_seen": 353,
+    "sessions_kept": 328,
+    "rejected": {
+      "flagged_sentence": 4709,
+      "unsupported_label": 857,
+      "too_short": 8,
+      "outside_canvas": 28,
+      "stationary": 2
+    },
+    "swipes": 29129,
+    "unique_words": 8052,
+    "with_adjacent_repeat": 2875,
+    "median_duration_ms": 891.0,
+    "median_start_error_keys": 0.24,
+    "median_end_error_keys": 0.311
+  },
+  "synthetic": {
+    "swipes": 50000,
+    "unique_words": 5000,
+    "with_adjacent_repeat": 8210,
+    "median_duration_ms": 1600.0,
+    "median_start_error_keys": 0.259,
+    "median_end_error_keys": 0.314
+  },
+  "shared_sessions": 0,
+  "variants_per_word": 10
+}

@@ -1,0 +1,51 @@
+{
+  "complete_records": 49970,
+  "rejected": {
+    "unsupported_label": 1600,
+    "flagged_sentence": 289,
+    "outside_canvas": 95,
+    "stationary": 9,
+    "too_short": 46,
+    "backwards_time": 1
+  },
+  "sessions_seen": 697,
+  "sessions_kept": 675,
+  "distinct_words": 11106,
+  "scores": {
+    "geometric": {
+      "count": 47930,
+      "in_vocabulary": 38822,
+      "coverage": 0.8099728771124557,
+      "top1_correct": 29923,
+      "top3_correct": 35193,
+      "top1": 0.6243062799916544,
+      "top3": 0.7342582933444607,
+      "iv_top1": 0.7707743032301273,
+      "iv_top3": 0.9065220751120499
+    },
+    "synthetic": {
+      "count": 47930,
+      "in_vocabulary": 38822,
+      "coverage": 0.8099728771124557,
+      "top1_correct": 31622,
+      "top3_correct": 36952,
+      "top1": 0.659753807636136,
+      "top3": 0.7709576465679115,
+      "iv_top1": 0.8145381484725156,
+      "iv_top3": 0.9518314357838339
+    },
+    "mixed_large": {
+      "count": 47930,
+      "in_vocabulary": 38822,
+      "coverage": 0.8099728771124557,
+      "top1_correct": 35336,
+      "top3_correct": 37823,
+      "top1": 0.7372418109743376,
+      "top3": 0.7891299812226164,
+      "iv_top1": 0.9102055535521096,
+      "iv_top3": 0.9742671681005616
+    }
+  },
+  "shared_sessions": 0,
+  "frozen_sha256": "5905a642df44e4a3d35219be7fc236cb5609a780dc3db32d31b2473f646af648"
+}

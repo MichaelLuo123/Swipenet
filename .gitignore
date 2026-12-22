@@ -26,3 +26,5 @@ outputs/
 *.pt
 *.prefix
 comparison.png
+# The verified portfolio export, without training checkpoints
+!results/milestone2/swipenet.onnx

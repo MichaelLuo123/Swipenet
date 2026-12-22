@@ -32,12 +32,12 @@ def parse(row: dict) -> Swipe:
     return normalize(word, np.asarray(events, dtype=np.float64))
 
 
-def read_prefix(path: Path) -> Split:
+def read_prefix(path: Path, *, complete: bool = False) -> Split:
     split = Split()
     seen = set()
     with path.open("rb") as source:
         for line in source:
-            if not line.endswith(b"\n"):
+            if not complete and not line.endswith(b"\n"):
                 split.partial_tail = True
                 break
             try:

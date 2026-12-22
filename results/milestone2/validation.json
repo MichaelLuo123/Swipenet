@@ -1,0 +1,67 @@
+{
+  "dictionary_size": 5000,
+  "shortlist": 64,
+  "baseline": {
+    "count": 1272,
+    "in_vocabulary": 1041,
+    "coverage": 0.8183962264150944,
+    "top1_correct": 758,
+    "top3_correct": 911,
+    "top1": 0.5959119496855346,
+    "top3": 0.7161949685534591,
+    "iv_top1": 0.7281460134486071,
+    "iv_top3": 0.8751200768491835
+  },
+  "selected": {
+    "synthetic": {
+      "epoch": 4,
+      "train_ctc": 0.2130411620042762,
+      "validation_ctc": 1.4239729642868042,
+      "seconds": 2.5333965410245582,
+      "final_lr": 0.00307500000000004,
+      "count": 1272,
+      "in_vocabulary": 1041,
+      "coverage": 0.8183962264150944,
+      "top1_correct": 828,
+      "top3_correct": 977,
+      "top1": 0.6509433962264151,
+      "top3": 0.7680817610062893,
+      "iv_top1": 0.7953890489913544,
+      "iv_top3": 0.9385206532180596
+    },
+    "mixed_small": {
+      "epoch": 10,
+      "train_ctc": 0.21878709902568738,
+      "validation_ctc": 0.7961578369140625,
+      "seconds": 2.744701999996323,
+      "final_lr": 0.0005478530029987992,
+      "count": 1272,
+      "in_vocabulary": 1041,
+      "coverage": 0.8183962264150944,
+      "top1_correct": 897,
+      "top3_correct": 994,
+      "top1": 0.7051886792452831,
+      "top3": 0.7814465408805031,
+      "iv_top1": 0.861671469740634,
+      "iv_top3": 0.9548511047070125
+    },
+    "mixed_large": {
+      "epoch": 11,
+      "train_ctc": 0.30885723871844156,
+      "validation_ctc": 0.5613706707954407,
+      "seconds": 2.9015368330292404,
+      "final_lr": 0.0003630372213652263,
+      "count": 1272,
+      "in_vocabulary": 1041,
+      "coverage": 0.8183962264150944,
+      "top1_correct": 935,
+      "top3_correct": 1014,
+      "top1": 0.735062893081761,
+      "top3": 0.7971698113207547,
+      "iv_top1": 0.8981748318924111,
+      "iv_top3": 0.9740634005763689
+    }
+  },
+  "mixed": "mixed_large",
+  "best_neural": "mixed_large"
+}

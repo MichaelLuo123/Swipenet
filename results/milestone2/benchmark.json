@@ -1,0 +1,47 @@
+{
+  "cpu_threads": 1,
+  "batch_size": 1,
+  "warmup": 32,
+  "template_bytes": 1300000,
+  "words_bytes": 300000,
+  "neural_target_bytes": 640000,
+  "geometric": {
+    "n": 512,
+    "median_ms": 0.3728745,
+    "p95_ms": 0.4183311,
+    "mean_ms": 0.377686837890625
+  },
+  "synthetic": {
+    "n": 512,
+    "median_ms": 1.344021,
+    "p95_ms": 1.5082339999999999,
+    "mean_ms": 1.354207130859375,
+    "checkpoint_bytes": 218515,
+    "full_training_seconds": 33.34569654299412,
+    "selected_training_seconds": 11.045154666062444
+  },
+  "mixed_small": {
+    "n": 512,
+    "median_ms": 1.351271,
+    "p95_ms": 1.54048505,
+    "mean_ms": 1.367915255859375,
+    "checkpoint_bytes": 218597,
+    "full_training_seconds": 33.548490835062694,
+    "selected_training_seconds": 28.046116585086565
+  },
+  "mixed_large": {
+    "n": 512,
+    "median_ms": 1.3649795,
+    "p95_ms": 1.60968125,
+    "mean_ms": 1.389135720703125,
+    "checkpoint_bytes": 218597,
+    "full_training_seconds": 34.29728504008381,
+    "selected_training_seconds": 31.443845290050376
+  },
+  "onnx": {
+    "n": 512,
+    "median_ms": 0.8425834999999999,
+    "p95_ms": 1.0024311,
+    "mean_ms": 0.85798201953125
+  }
+}
