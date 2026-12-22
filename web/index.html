@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f8fd">
+  <meta name="description" content="Try SwipeNet, a neural swipe keyboard running entirely in your browser.">
+  <link rel="icon" href="./mark.svg">
+  <title>SwipeNet · Neural swipe keyboard</title>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1 .9-2 1.2-2 2.5M12 17h.01"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.15c-3.22.7-3.9-1.35-3.9-1.35-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.94 10.94 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.28 5.68.42.36.79 1.06.79 2.15v3.16c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+    <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3.5 6h17M9 6V3h6v3M6 6l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h11a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="erase" viewBox="0 0 24 24"><path d="M2 12 9 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9zM11 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="shift" viewBox="0 0 24 24"><path d="M12 3 2 14h6v7h8v-7h6z"/></symbol>
+    <symbol id="enter" viewBox="0 0 24 24"><path d="M21 5v8a2 2 0 0 1-2 2H3m6 6-6-6 6-6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <div class="nav">
+      <div class="brand"><img src="./mark.svg" alt="">SwipeNet</div>
+      <nav>
+        <button id="about"><svg><use href="#help"/></svg>How it works</button>
+        <span class="rule"></span>
+        <a aria-label="GitHub repository" target="_blank" rel="noopener" href="https://github.com/MichaelLuo123/Swipenet"><svg><use href="#github"/></svg><span>GitHub</span><svg class="arrow"><use href="#external"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Swipe to type<span>.</span></h1>
+      <p>Glide across the letters of a word, then lift to add it to your sentence.</p>
+    </div>
+    <section class="device" aria-label="Swipe keyboard">
+      <div class="composer">
+        <div class="tools">
+          <label for="text">Your text</label>
+          <button id="copy" disabled><svg><use href="#duplicate"/></svg><span>Copy</span></button>
+          <span class="rule"></span>
+          <button id="clear" disabled><svg><use href="#trash"/></svg>Clear</button>
+        </div>
+        <div class="editor">
+          <textarea id="text" rows="2" placeholder="Start swiping…" autocapitalize="sentences" autocomplete="off" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="deck">
+        <div id="predictions" role="group" aria-label="Word suggestions" aria-live="polite"></div>
+        <div id="keyboard" role="group" aria-label="QWERTY letter keys">
+          <button data-action="shift" aria-label="Shift" aria-pressed="false" class="key special"><svg><use href="#shift"/></svg></button>
+          <button data-action="delete" aria-label="Backspace" class="key special"><svg><use href="#erase"/></svg></button>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <div class="controls">
+          <button data-action="undo" aria-label="Undo" class="key special" disabled><svg><use href="#undo"/></svg></button>
+          <button data-action="," aria-label="Comma" class="key">,</button>
+          <button data-action=" " class="key space">space</button>
+          <button data-action="." aria-label="Period" class="key">.</button>
+          <button data-action="enter" class="key enter" aria-label="Return"><svg><use href="#enter"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <div class="below">
+      <div class="examples"><span>Try an example</span>
+        <button><svg><use href="#play"/></svg>music</button>
+        <button><svg><use href="#play"/></svg>hello</button>
+        <button><svg><use href="#play"/></svg>world</button>
+      </div>
+      <div class="status"><span id="ready" role="status">Loading model</span>
+        <span class="rule"></span><span id="speed" title="Model inference and dictionary ranking"><svg><use href="#bolt"/></svg><span>— ms</span></span>
+      </div>
+    </div>
+    <p id="notice" role="status"></p>
+  </main>
+  <dialog aria-labelledby="about-title">
+    <form method="dialog"><button aria-label="Close"><svg><use href="#close"/></svg></button></form>
+    <h2 id="about-title">How SwipeNet works</h2>
+    <h3>One swipe per word</h3>
+    <p>Hold the first letter and glide through the rest. Lift your finger or release the mouse to add the best match. Pause briefly on double letters.</p>
+    <h3>Pick a different match</h3>
+    <p>Choose a suggestion to replace the latest word. Tap keys to spell any word, or edit your sentence directly. Use the curved arrow to undo.</p>
+    <h3>Try a guided swipe</h3>
+    <p>Play an example to see its path. Select a suggestion to insert it. You can start a new swipe at any time.</p>
+    <h3>All on your device</h3>
+    <p>A bidirectional LSTM reads 64 points. SwipeNet compares the gesture with 20,000 English words and uses CTC to rank the 64 closest matches. Your swipes and text stay in this tab.</p>
+    <a href="./credits.txt" target="_blank" rel="noopener">Data and software credits <svg class="arrow"><use href="#external"/></svg></a>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "swipenet-demo",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test web/tests/*.test.mjs",
+    "test:browser": "node web/tests/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "onnxruntime-web": "1.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "playwright": "1.56.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

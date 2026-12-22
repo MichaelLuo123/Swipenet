@@ -1,8 +1,53 @@
 # SwipeNet
 
-SwipeNet ranks English words from a single QWERTY swipe. A geometric search finds plausible words, then a 53,659-parameter bidirectional LSTM scores their character sequences with CTC. The [ONNX encoder](results/milestone2/swipenet.onnx) accepts normalized coordinates. Dictionary search and CTC decoding currently run in Python.
+Draw a word on a QWERTY keyboard and SwipeNet suggests three matches. The browser runs a 53,659-parameter bidirectional LSTM with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/deploy.html). TypeScript handles gesture sampling, geometric retrieval and character-level CTC scoring. The model, dictionary, fonts and WebAssembly runtime are served with the app. No recognition server, account or API key is required.
 
-## Does adding real data help?
+![SwipeNet showing the music example and three predictions on a gesture keyboard](docs/demo.png)
+
+## Run the browser demo
+
+Use Node.js 22.14 or a newer 22.x release and npm. From the repository root, run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [the local demo](http://127.0.0.1:5173/) or use the address printed by Vite. Swipe with a finger or drag the mouse across a word. Release to insert the top prediction. Pick an alternative to replace it, or tap individual letters to spell a word outside the dictionary. The example buttons preview gestures without inserting text.
+
+## Milestone 3 · Choosing the browser dictionary
+
+The browser uses **20,000 words** and the [unchanged Milestone 2 encoder](results/milestone2/swipenet.onnx). Both dictionaries use eligible entries from wordfreq 3.1.1 in frequency order. A geometric comparison narrows the search to 64 candidates, then CTC ranks those candidates. We measured the two dictionaries on the same 1,272 FUTO validation gestures from 25 sessions.
+
+| Words | Coverage | Top-1 | Top-3 | Median browser latency | P95 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5,000 | 81.84% | 73.51% | 79.72% | 0.4 ms | 0.5 ms |
+| 20,000 | 93.08% | **78.30%** | **87.03%** | 0.7 ms | 1.0 ms |
+
+The larger dictionary added 61 correct first choices. It also introduced more competing candidates. Among gestures covered by each dictionary, top-1 was 89.82% for 5,000 words and 84.12% for 20,000. Those subsets differ. Overall accuracy includes out-of-vocabulary misses and was the selection criterion. The increase in latency stayed below the chosen limits of 1 ms at the median and 2 ms at P95.
+
+Chrome matched Python's **ordered top three on all 1,272 inputs** with each dictionary. The benchmark used headless Chrome 159 on an M2 Pro, one WebAssembly thread, batch size one and 32 warm-ups per size. The order alternated between sizes on each gesture. Timing starts at the normalized 64-point input and ends at three ranked predictions. It excludes downloads, initialization, pointer collection and rendering. A repeat run measured 0.8 ms median and 1.0 ms P95 with the 20,000-word dictionary. The live readout measures one prediction at a time and can vary. Touch checks used Chrome device emulation.
+
+[Validation and browser measurements](results/milestone3/validation.json) · [Decoder](web/src/decoder.ts) · [Dictionary attribution and licenses](web/public/credits.txt)
+
+### Browser checks and deployment
+
+```sh
+npm test
+npm run build
+npm run test:browser
+npm run preview
+```
+
+The browser test uses an installed Google Chrome through Playwright. It starts its own static preview, exercises mouse and touch input, and verifies the Pages path and local asset requests. The preview command serves the build at [the project subpath](http://127.0.0.1:4173/Swipenet/).
+
+To reproduce the validation comparison, prepare the Python sample below and leave the dev server running on port 5173. Run `python -m swipenet.browser_check` and then `node web/tests/validation.mjs`. The script passes the validation inputs to local Chrome in memory. References and new measurements stay in the ignored `artifacts/web/` directory.
+
+The [manual GitHub Pages workflow](.github/workflows/pages.yml) builds with npm and publishes only `dist/`. Once the workflow is on the default branch, select **GitHub Actions** as the Pages source and run **Deploy SwipeNet to Pages** from Actions. The production base is `/Swipenet/` for this repository. See [Vite's Pages instructions](https://vite.dev/guide/static-deploy.html#github-pages).
+
+## Milestone 2 · Frozen test benchmark
+
+The following results use the original **5,000-word** dictionary and Python decoder. The official test set was left untouched during browser development. The 20,000-word demo has validation results only.
 
 In this experiment, mixing real gestures into training improved top-1 accuracy by **7.75 percentage points** over synthetic-only training and **11.29 points** over geometric matching on unseen sessions.
 
@@ -18,7 +63,7 @@ The [official FUTO swipe-1 test file](https://huggingface.co/datasets/futo-org/s
 
 [Official test counts](results/milestone2/test.json) · [Frozen configuration and hashes](results/milestone2/frozen.json) · [Latency and sizes](results/milestone2/benchmark.json)
 
-## Training and selection
+### Training and selection
 
 We generated ten distinct gestures for each word, with variable speeds, key offsets, curved paths, motor noise and repeated-letter motion. The generator uses approximate timing and offsets from real training data. The synthetic-only network saw no recorded trajectories during optimization. All runs used real validation data for checkpoint selection.
 
@@ -40,15 +85,15 @@ Expanding the training prefix from 32 MiB to 192 MiB improved validation top-1 b
 
 [Run settings](results/milestone2/config.json) · [Data counts](results/milestone2/data.json) · [Per-epoch metrics](results/milestone2/history.csv) · [Validation results](results/milestone2/validation.json)
 
-## Inference and export
+### Python inference and export
 
-Latency covers one normalized swipe through ranked words, including retrieval and CTC where applicable. The benchmark used one CPU thread on an Apple M2 Pro, 32 warm-ups and 512 validation swipes. The table uses PyTorch for both neural rows. With the ONNX Runtime CPU encoder and the same Python decoder, the winning pipeline measured **0.84 ms median** and **1.00 ms P95**. Browser performance remains unmeasured.
+Latency covers one normalized swipe through ranked words, including retrieval and CTC where applicable. The benchmark used one CPU thread on an Apple M2 Pro, 32 warm-ups and 512 validation swipes. The table uses PyTorch for both neural rows. With the ONNX Runtime CPU encoder and the same Python decoder, the winning pipeline measured **0.84 ms median** and **1.00 ms P95**.
 
 The winning PyTorch checkpoint is 218,597 bytes and the synthetic checkpoint is 218,515 bytes. The exported ONNX graph is **223,185 bytes**. All methods also use 1,300,000 bytes of template vectors and norms plus a 300,000-byte word array. Neural ranking uses another 640,000 bytes of encoded targets. These figures exclude runtime and object overhead.
 
 The ONNX input is float32 `xy` of shape `[batch, 64, 2]`. Output `logits` has shape `[batch, 32, 27]`, with blank at 0 and a–z at 1–26. [Export verification](results/milestone2/export.json) matched all three ordered predictions on all 1,272 validation swipes. Maximum absolute logit difference was 0.00000954.
 
-## Run locally
+## Reproduce the Python experiment
 
 Use Python 3.12 and curl from the repository root. The first commands prepare the original sample and keyboard. No model training is required to try the checked-in encoder.
 

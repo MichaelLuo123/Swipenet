@@ -1,0 +1,56 @@
+{
+  "chrome": "159.0.8154.113",
+  "platform": "darwin",
+  "arch": "arm64",
+  "wasm_threads": 1,
+  "warmup_per_size": 32,
+  "batch_size": 1,
+  "comparisons": [
+    {
+      "size": 5000,
+      "validation": {
+        "count": 1272,
+        "in_vocabulary": 1041,
+        "coverage": 0.8183962264150944,
+        "top1_correct": 935,
+        "top3_correct": 1014,
+        "top1": 0.735062893081761,
+        "top3": 0.7971698113207547,
+        "iv_top1": 0.8981748318924111,
+        "iv_top3": 0.9740634005763689
+      },
+      "wordlist_sha256": "8cece6cecc0e424a6b87ebae47e44fe1e1d9ba0175aa4048a8a88063116491f5",
+      "top1_matches": 1272,
+      "ordered_top3_matches": 1272,
+      "median_ms": 0.4,
+      "p95_ms": 0.5,
+      "repeat_timing": {
+        "median_ms": 0.4,
+        "p95_ms": 0.6
+      }
+    },
+    {
+      "size": 20000,
+      "validation": {
+        "count": 1272,
+        "in_vocabulary": 1184,
+        "coverage": 0.9308176100628931,
+        "top1_correct": 996,
+        "top3_correct": 1107,
+        "top1": 0.7830188679245284,
+        "top3": 0.8702830188679245,
+        "iv_top1": 0.8412162162162162,
+        "iv_top3": 0.9349662162162162
+      },
+      "wordlist_sha256": "bc54ff71508f332db0452479b41d52624eccba6b49a6ca0bc5eda34e8160b93a",
+      "top1_matches": 1272,
+      "ordered_top3_matches": 1272,
+      "median_ms": 0.7,
+      "p95_ms": 1,
+      "repeat_timing": {
+        "median_ms": 0.8,
+        "p95_ms": 1
+      }
+    }
+  ]
+}
