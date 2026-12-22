@@ -1,5 +1,10 @@
 # SwipeNet
 
+**[Try the live demo](https://michaelluo123.github.io/Swipenet/)**
+
+Type freely, or take the 10-word Swipe Challenge to see your
+first-try accuracy and words per minute.
+
 Draw a word on a QWERTY keyboard and SwipeNet suggests three matches. The browser runs a 53,659-parameter bidirectional LSTM with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/deploy.html). TypeScript handles gesture sampling, geometric retrieval and character-level CTC scoring. The model, dictionary, fonts and WebAssembly runtime are served with the app. No recognition server, account or API key is required.
 
 ![SwipeNet showing the music example and three predictions on a gesture keyboard](docs/demo.png)
