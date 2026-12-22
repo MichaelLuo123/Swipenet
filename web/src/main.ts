@@ -3,6 +3,7 @@ import { Dictionary, keys, normalize, type Sample } from './decoder.ts'
 import { loadEncoder } from './runtime.ts'
 import { draw, example } from './trace.ts'
 import { wordEdit, keyEdit, type Selection } from './editor.ts'
+import { Challenge, ROUND_SIZE, clock } from './challenge.ts'
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const board = get('#keyboard')
@@ -17,6 +18,10 @@ const dialog = get<HTMLDialogElement>('dialog')
 const letters = new Map<string, HTMLButtonElement>()
 const examples = document.querySelectorAll<HTMLButtonElement>('.examples button')
 const history: Selection[] = []
+const mode = get<HTMLButtonElement>('#mode')
+const skip = get<HTMLButtonElement>('#skip')
+const feedback = get('#feedback')
+const timer = get('#timer')
 
 let predict: Awaited<ReturnType<typeof loadEncoder>> | undefined
 let dictionary: Dictionary
@@ -28,10 +33,18 @@ let moved = false
 let uppercase = false
 let replacement: Selection | undefined
 let frame = 0
+let round: Challenge | undefined
+let timerId: number | undefined
+let swipeStart = 0
+let pending = false
 
 const suggestions = Array.from({ length: 3 }, () => {
   const button = document.createElement('button')
-  button.onclick = () => choose(button.textContent!, button)
+  button.onclick = () => {
+    if (!round) return choose(button.textContent!, button)
+    round.correct(button.textContent!, performance.now())
+    updateChallenge()
+  }
   get('#predictions').append(button)
   return button
 })
@@ -92,6 +105,7 @@ function render(points: Sample[]) {
 
 function reset() {
   revision++
+  pending = false
   cancelAnimationFrame(frame)
   pointer = null
   replacement = undefined
@@ -103,6 +117,10 @@ function reset() {
 }
 
 function type(key: string) {
+  if (round) {
+    notice.textContent = 'Swipe through the letters in one gesture.'
+    return
+  }
   reset()
   if (key === 'shift') return setShift(!uppercase)
   if (key === 'undo') {
@@ -129,6 +147,7 @@ async function infer(preview: boolean) {
     return
   }
   const token = revision
+  pending = true
   try {
     const xy = normalize(samples)
     const start = performance.now()
@@ -136,11 +155,113 @@ async function infer(preview: boolean) {
     if (revision !== token) return
     const ms = performance.now() - start
     get('#speed span').textContent = ms.toFixed(1) + ' ms'
+    if (round) {
+      round.predict(words, swipeStart, performance.now())
+      updateChallenge()
+      return
+    }
     showWords(words, preview ? 0 : -1)
     if (!preview) choose(words[0], suggestions[0])
   } catch {
     if (token === revision) notice.textContent = 'Couldn’t read this gesture. Try a longer swipe.'
+  } finally {
+    if (token === revision) pending = false
   }
+}
+
+function switchMode(next?: Challenge) {
+  reset()
+  clearInterval(timerId)
+  round = next
+  const playing = !!round
+  get('main').classList.toggle('playing', playing)
+  get('h1').textContent = playing ? 'Swipe Challenge' : 'Swipe keyboard'
+  get('.intro p').textContent = playing
+    ? 'Swipe 10 words. Release between words.'
+    : 'Swipe across letters and release between words.'
+  get('#mode span').textContent = playing ? 'Free typing' : 'Swipe Challenge'
+  get('#mode use').setAttribute('href', playing ? '#back' : '#target')
+  get('.composer').hidden = playing
+  get('.examples').hidden = playing
+  get('#challenge').hidden = !playing
+  get('.deck').hidden = false
+  get('#keyboard [data-action=shift]').toggleAttribute('disabled', playing)
+  get('#keyboard [data-action=delete]').toggleAttribute('disabled', playing)
+  get('#speed span').textContent = '— ms'
+  if (round) {
+    timer.textContent = clock(0)
+    updateChallenge()
+  } else {
+    feedback.hidden = true
+    get('#predictions').hidden = false
+  }
+}
+
+function updateChallenge() {
+  if (!round) return
+  const { target, choices, answers, results } = round
+  const missed = choices.length > 0
+  if (!missed) reset()
+  skip.hidden = !missed
+  timer.hidden = !!results
+  get('#prompt').hidden = !!results
+  get('#results').hidden = !results
+  get('.deck').hidden = !!results
+  get('#position').textContent = results ? 'Challenge complete' : `Word ${answers.length + 1} of ${ROUND_SIZE}`
+  if (results) {
+    clearInterval(timerId)
+    get('#accuracy').textContent = results.accuracy + '%'
+    get('#wpm').textContent = results.wpm.toFixed(1)
+    get('#elapsed').textContent = clock(results.ms)
+    const groups = { first: 'First try', corrected: 'Corrected', skipped: 'Skipped' } as const
+    get('#breakdown').replaceChildren(...Object.entries(groups).map(([outcome, title]) => {
+      const words = answers.filter(a => a.outcome === outcome).map(a => a.word)
+      const row = document.createElement('div')
+      const label = document.createElement('strong')
+      label.textContent = title + ' · ' + words.length
+      row.append(label, words.join(', ') || '—')
+      return row
+    }))
+    return
+  }
+
+  get('#word').textContent = target
+  get('#progress').replaceChildren(...Array.from({length: ROUND_SIZE}, (_, i) => {
+    const bar = document.createElement('span')
+    bar.className = answers[i]?.outcome ?? (i === answers.length ? 'current' : '')
+    return bar
+  }))
+  get('#predictions').hidden = !missed
+  feedback.hidden = missed
+  if (missed) {
+    showWords(choices)
+    suggestions.forEach((b, i) => {
+      b.disabled = choices[i] !== target
+      b.setAttribute('aria-pressed', String(!b.disabled))
+    })
+    notice.textContent = choices.includes(target)
+      ? `Read “${choices[0]}”. Tap “${target}” or swipe again.`
+      : `Read “${choices[0]}”. Swipe again or skip this word.`
+  } else {
+    const last = answers.at(-1)
+    const labels = { first: 'First try', corrected: 'Corrected', skipped: 'Skipped' }
+    feedback.textContent = last ? `${labels[last.outcome]} · ${last.word}` : 'Your first swipe starts the clock.'
+  }
+}
+
+function startChallenge() {
+  switchMode(new Challenge(dictionary.words))
+  timerId = window.setInterval(() => {
+    if (round) timer.textContent = clock(round.elapsed(performance.now()))
+  }, 100)
+}
+
+mode.onclick = () => round ? switchMode() : startChallenge()
+get('#restart').onclick = startChallenge
+skip.onclick = () => {
+  if (!round || pending || pointer !== null) return
+  round.skip(performance.now())
+  updateChallenge()
 }
 
 function preview(button: HTMLButtonElement) {
@@ -192,6 +313,7 @@ function capture(event: PointerEvent) {
 
 board.onpointerdown = event => {
   if (event.button !== 0 || !event.isPrimary || pointer !== null) return
+  if (round && (pending || round.complete)) return
   if ((event.target as Element).closest('[data-action]')) return
   // Accept contact in the narrow gutters between keys too.
   const rect = board.getBoundingClientRect()
@@ -201,7 +323,12 @@ board.onpointerdown = event => {
   if (!hit) return
   event.preventDefault()
   text.blur()
-  reset()
+  if (round) {
+    letters.forEach(button => button.classList.remove('lit'))
+    render([])
+    notice.textContent = ''
+    swipeStart = performance.now()
+  } else reset()
   pointer = event.pointerId
   board.setPointerCapture(pointer)
   moved = false
@@ -223,7 +350,10 @@ board.onpointerup = event => {
   else type(activeKey)
 }
 board.onpointercancel = board.onlostpointercapture = event => {
-  if (event.pointerId === pointer) reset()
+  if (event.pointerId === pointer) {
+    reset()
+    if (round) updateChallenge()
+  }
 }
 new ResizeObserver(() => draw(canvas, samples)).observe(board)
 
@@ -264,6 +394,7 @@ async function boot() {
   dictionary = new Dictionary((await wordFile.text()).trim().split('\n'))
   await encoder(normalize(example('hello')), dictionary)
   predict = encoder
+  mode.disabled = false
   examples.forEach(b => { b.disabled = false })
   get('#ready').textContent = 'On device'
   get('#ready').classList.add('live')

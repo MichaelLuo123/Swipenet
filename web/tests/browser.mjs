@@ -53,7 +53,7 @@ try {
         if (type === 'Start') await page.mouse.down()
       }
     }
-    async function swipe(word) {
+    async function swipe(word, challenge = false) {
       const anchors = []
       for (const c of word) {
         const box = await page.locator('[data-letter="' + c + '"]').boundingBox()
@@ -68,6 +68,7 @@ try {
         }
       }
       await press('End')
+      if (challenge) return
       await ready()
       return predictions.allInnerTexts()
     }
@@ -100,6 +101,81 @@ try {
     await ready()
     await predictions.first().click()
     assert.equal(await text.inputValue(), 'Hi\nHello')
+
+    // Exercise the real model in both modes. Adapt to randomized targets and
+    // record whether each first swipe succeeded before attempting a correction.
+    const capture = async name => {
+      if (process.env.CAPTURE) await page.screenshot({
+        path: 'artifacts/web/' + name + (touch ? '-phone' : '') + '.png', fullPage: true,
+      })
+    }
+    const mode = page.locator('#mode')
+    const word = page.locator('#word')
+    const restart = page.locator('#restart')
+    const skip = page.locator('#skip')
+    const position = page.locator('#position')
+    assert.equal(await mode.innerText(), 'Swipe Challenge')
+    await mode.click()
+    assert.equal(await position.innerText(), 'WORD 1 OF 10')
+    assert.equal(await page.locator('#timer').innerText(), '0:00.0')
+    assert(await text.isHidden())
+    await capture('challenge')
+    await page.locator('[data-letter=h]').click()
+    assert.equal(await page.locator('#timer').innerText(), '0:00.0')
+    await swipe('music', true)
+    await restart.click()
+    assert.equal(await page.locator('#timer').innerText(), '0:00.0')
+    assert.equal(await position.innerText(), 'WORD 1 OF 10')
+    const targets = new Set()
+    let first = 0, corrected = 0, skipped = 0
+    for (let i = 0; i < 10; i++) {
+      assert.equal(await position.innerText(), 'WORD ' + (i + 1) + ' OF 10')
+      const target = await word.innerText()
+      assert(!targets.has(target))
+      targets.add(target)
+      const deliberateMiss = i < 2
+      await swipe(deliberateMiss ? (target === 'music' ? 'world' : 'music') : target, true)
+      await page.waitForFunction(w => document.querySelector('#word').textContent !== w
+        || !document.querySelector('#skip').hidden || !document.querySelector('#results').hidden, target)
+      if (await skip.isHidden()) {
+        assert(!deliberateMiss)
+        first++
+        continue
+      }
+      if (i === 0) {
+        await capture('challenge-miss')
+        await skip.click()
+        skipped++
+        continue
+      }
+      if (i === 1) await swipe(target, true)
+      if (await skip.isVisible()) {
+        const match = page.locator('#predictions button:enabled')
+        if (await match.count()) {
+          assert.equal(await match.innerText(), target)
+          await match.click()
+        } else {
+          await skip.click()
+          skipped++
+          continue
+        }
+      }
+      corrected++
+    }
+    await page.locator('#results').waitFor()
+    assert.equal(await page.locator('#accuracy').innerText(), first * 10 + '%')
+    assert.deepEqual(await page.locator('#breakdown strong').allTextContents(),
+      ['First try · ' + first, 'Corrected · ' + corrected, 'Skipped · ' + skipped])
+    assert.notEqual(await page.locator('#elapsed').innerText(), '0:00.0')
+    assert(Number(await page.locator('#wpm').innerText()) > 0)
+    await capture('challenge-results')
+    await restart.click()
+    assert.equal(await position.innerText(), 'WORD 1 OF 10')
+    assert.equal(await page.locator('#timer').innerText(), '0:00.0')
+    await mode.click()
+    assert.equal(await text.inputValue(), 'Hi\nHello')
+    assert(await text.isVisible())
+    console.log('Ten challenge words, restart and draft restoration passed', {first, corrected, skipped})
     if (touch) {
       // Resizing must keep the path visible and all key hit areas in the viewport.
       for (const [width, height] of [[320, 568], [844, 390]]) {

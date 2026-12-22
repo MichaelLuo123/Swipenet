@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f6f8fd">
+  <meta name="theme-color" content="#f8f9fb">
   <meta name="description" content="Try SwipeNet, a neural swipe keyboard running entirely in your browser.">
   <link rel="icon" href="./mark.svg">
   <title>SwipeNet · Neural swipe keyboard</title>
@@ -22,6 +22,9 @@
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .8 6"/></symbol>
   </svg>
   <header>
     <div class="nav">
@@ -35,8 +38,9 @@
   </header>
   <main>
     <div class="intro">
-      <h1>Swipe to type<span>.</span></h1>
-      <p>Glide across the letters of a word, then lift to add it to your sentence.</p>
+      <h1>Swipe keyboard</h1>
+      <p>Swipe across letters and release between words.</p>
+      <button id="mode" disabled><svg><use href="#target"/></svg><span>Swipe Challenge</span></button>
     </div>
     <section class="device" aria-label="Swipe keyboard">
       <div class="composer">
@@ -50,7 +54,31 @@
           <textarea id="text" rows="2" placeholder="Start swiping…" autocapitalize="sentences" autocomplete="off" spellcheck="false"></textarea>
         </div>
       </div>
+      <div id="challenge" hidden>
+        <div class="challenge-bar">
+          <span id="position"></span>
+          <span id="timer">0:00.0</span>
+          <button id="restart"><svg><use href="#refresh"/></svg>Restart</button>
+        </div>
+        <div id="prompt">
+          <div class="prompt-line">
+            <strong id="word" aria-live="polite"></strong>
+            <button id="skip" hidden>Skip word</button>
+          </div>
+          <div id="progress" aria-hidden="true"></div>
+        </div>
+        <section id="results" aria-label="Challenge results" hidden>
+          <dl class="scores">
+            <div><dt>First-attempt accuracy</dt><dd id="accuracy"></dd></div>
+            <div><dt>Words per minute</dt><dd id="wpm"></dd></div>
+            <div><dt>Completion time</dt><dd id="elapsed"></dd></div>
+          </dl>
+          <div id="breakdown"></div>
+          <p>Only the first prediction counts toward accuracy. Speed includes corrections and excludes skips.</p>
+        </section>
+      </div>
       <div class="deck">
+        <div id="feedback" role="status" hidden></div>
         <div id="predictions" role="group" aria-label="Word suggestions" aria-live="polite"></div>
         <div id="keyboard" role="group" aria-label="QWERTY letter keys">
           <button data-action="shift" aria-label="Shift" aria-pressed="false" class="key special"><svg><use href="#shift"/></svg></button>
@@ -87,6 +115,8 @@
     <p>Choose a suggestion to replace the latest word. Tap keys to spell any word, or edit your sentence directly. Use the curved arrow to undo.</p>
     <h3>Try a guided swipe</h3>
     <p>Play an example to see its path. Select a suggestion to insert it. You can start a new swipe at any time.</p>
+    <h3>Swipe Challenge</h3>
+    <p>Swipe ten words. The clock starts with your first swipe. If the first prediction misses, choose the target from the suggestions, swipe again or skip. Corrections count toward speed but leave first-attempt accuracy unchanged.</p>
     <h3>All on your device</h3>
     <p>A bidirectional LSTM reads 64 points. SwipeNet compares the gesture with 20,000 English words and uses CTC to rank the 64 closest matches. Your swipes and text stay in this tab.</p>
     <a href="./credits.txt" target="_blank" rel="noopener">Data and software credits <svg class="arrow"><use href="#external"/></svg></a>

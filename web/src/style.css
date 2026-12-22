@@ -24,14 +24,7 @@
 body {
   margin: 0;
   min-height: 100svh;
-  background: #f6f8fd;
-  background-image: radial-gradient(ellipse at 50% 30%, #fff 0, #f8faff 44%, #f1f5ff 100%);
-}
-body::before {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
-  background-image: radial-gradient(#b6c6e17d .85px, transparent 1px);
-  background-size: 21px 21px;
-  mask-image: linear-gradient(transparent 4%, black 45%, #0008 85%, transparent);
+  background: #f8f9fb;
 }
 button, a, textarea { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 button, a {
@@ -44,7 +37,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #2859fa78; outline-of
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .symbols { display: none; }
 .arrow { width: 15px; height: 15px; }
-header { background: #ffffffcd; border-bottom: 1px solid #e6eaf3; }
+header { background: white; border-bottom: 1px solid #e6eaf3; }
 .nav { height: 72px; margin: auto; width: min(1160px, 91%); }
 .nav, nav, .brand, .tools, .status, .below, .examples, #speed, #ready { display: flex; align-items: center; }
 .nav, .below { justify-content: space-between; }
@@ -55,13 +48,12 @@ nav > *:not(.rule) { min-height: 40px; }
 nav a svg:first-child { width: 19px; height: 19px; }
 .rule { height: 17px; width: 1px; background: #d4dbe7; }
 main { width: min(830px, 94%); margin: 0 auto; padding: clamp(28px, 5.5vh, 66px) 0 22px; }
-.intro { text-align: center; margin-bottom: clamp(24px, 4vh, 42px); }
-h1 { margin: 0; font-size: clamp(40px, 6.1vh, 60px); font-weight: 720; line-height: 1.12; letter-spacing: -.063em; }
-h1 span { color: var(--blue); }
-.intro p { color: var(--muted); margin: 12px auto 0; font-size: 17px; line-height: 1.45; letter-spacing: -.2px; }
+.intro { margin-bottom: 22px; }
+h1 { margin: 0; font-size: 24px; font-weight: 670; line-height: 1.25; letter-spacing: -.035em; }
+.intro p { color: var(--muted); margin: 5px 0 0; font-size: 16px; line-height: 1.5; }
 .device {
   background: white; border-radius: 26px;
-  box-shadow: 0 1px 0 1px #cad3e4, 0 5px 0 #d4dceb, 0 6px 0 #c3cede, 0 10px 15px -7px #162f611f, 0 26px 54px -18px #37599438;
+  outline: 1px solid #d6dce6;
 }
 .composer { padding: 16px 26px 12px; }
 .tools { gap: 15px; font-size: 13px; font-weight: 560; color: var(--muted); }
@@ -144,7 +136,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 #notice:empty { display: none; }
 dialog {
   border: 0; border-radius: 22px; padding: 30px; width: min(480px,94vw); color: var(--ink);
-  box-shadow: 0 12px 50px #16234830;
+  outline: 1px solid #d6dce6;
 }
 dialog::backdrop { background: #16213a55; backdrop-filter: blur(5px); }
 dialog button { width: 34px; height: 34px; background: #edf1fa; border-radius: 50%; float: right; }
@@ -165,9 +157,9 @@ dialog a { margin-top: 20px; color: var(--blue); font-size: 14px; font-weight: 6
   nav { font-size: 13px; gap: 11px; }
   nav a span, nav .arrow { display: none; }
   main { width: calc(100% - 16px); padding-top: clamp(22px, 5svh, 42px); }
-  h1 { font-size: 40px; }
-  .intro { margin-bottom: 25px; }
-  .intro p { margin-top: 9px; font-size: 15px; max-width: 340px; padding: 0 10px; }
+  h1 { font-size: 21px; }
+  .intro { margin: 0 10px 18px; }
+  .intro p { font-size: clamp(12px, 3.8vw, 15px); }
   .device { border-radius: 19px; }
   .composer { padding: 9px 15px; }
   .tools { gap: 12px; }
@@ -189,8 +181,6 @@ dialog a { margin-top: 20px; color: var(--blue); font-size: 14px; font-weight: 6
 }
 @media (max-height: 795px) {
   main { padding-top: 22px; }
-  .intro { margin-bottom: 20px; }
-  .intro p { margin-top: 6px; }
   .nav { height: 58px; }
   textarea { height: 2.68em; font-size: 24px; }
   .composer { padding-block: 7px; }
@@ -206,4 +196,84 @@ dialog a { margin-top: 20px; color: var(--blue); font-size: 14px; font-weight: 6
   .tools label { display: none; }
   #predictions { padding-block: 3px; }
   .deck { padding-bottom: 9px; }
+}
+
+/* Free typing and Swipe Challenge share the same keyboard and gesture surface. */
+[hidden] { display: none !important; }
+.intro { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.intro p { grid-column: 1 / -1; }
+#mode {
+  grid-column: 2; grid-row: 1; padding: 8px 14px; font-size: 14px; font-weight: 600;
+  color: #204fee; background: #fff; border: 1px solid #cad6f6; border-radius: 20px;
+}
+#mode:disabled { opacity: .55; }
+#mode:enabled:hover, #skip:hover { background: #eaf0ff; }
+.playing .controls { display: none; }
+.playing .below { justify-content: flex-end; }
+#challenge { padding: 18px 26px 23px; }
+.challenge-bar, .prompt-line { display: flex; align-items: center; gap: 18px; }
+#position, #timer { font: 500 12px 'Plex Mono', monospace; color: var(--muted); }
+#position { text-transform: uppercase; letter-spacing: .08em; margin-right: auto; }
+#restart, #skip { color: #334567; font-size: 14px; font-weight: 580; min-height: 36px; }
+#restart:hover { color: var(--blue); }
+#restart svg { width: 16px; }
+.prompt-line { justify-content: space-between; margin: 5px 0 17px; }
+#word { font-size: 36px; line-height: 1.25; font-weight: 620; letter-spacing: -.03em; }
+#skip { color: #204fee; padding: 6px 12px; border-radius: 18px; }
+#progress { display: flex; gap: 6px; }
+#progress span { flex: 1; height: 5px; background: #e7ebf2; border-radius: 4px; }
+#progress .current { background: #97b1fe; }
+#progress .first { background: var(--blue); }
+#progress .corrected { background: #12a57e; }
+#progress .skipped { background: #929fb2; }
+#feedback {
+  display: grid; place-items: center; height: 66px;
+  font-size: 14px; color: #43536e; font-weight: 550;
+}
+.playing #predictions button:disabled { color: #5b6980; }
+.playing #predictions button:enabled { color: #1845e6; background: white; }
+.scores { margin: 22px 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+.scores dt, #results p { font-size: 14px; color: var(--muted); }
+.scores dd { font-size: 32px; font-weight: 640; margin: 4px 0 0; letter-spacing: -.04em; }
+#accuracy { color: var(--blue); }
+#breakdown { border-block: 1px solid #e5eaf2; padding: 12px 0; }
+#breakdown div {
+  display: grid; grid-template-columns: 120px 1fr; gap: 10px;
+  color: var(--muted); font-size: 15px; line-height: 1.6; padding: 4px 0;
+}
+#breakdown strong { font-weight: 600; color: var(--ink); }
+#results p { margin-bottom: 0; line-height: 1.5; }
+@media (min-width: 681px) {
+  #mode { grid-row: 1 / 3; }
+  .intro p { grid-column: 1; }
+}
+@media (max-width: 680px) {
+  #mode { font-size: 12px; gap: 4px; padding: 8px 10px; }
+  #mode svg { width: 16px; }
+  #challenge { padding: 10px 15px 17px; }
+  #position, #timer { font-size: 11px; }
+  #restart, #skip { font-size: 13px; }
+  .challenge-bar { gap: 12px; }
+  #word { font-size: 30px; }
+  #progress { gap: 4px; }
+  #feedback { height: 55px; font-size: 13px; }
+  .scores { grid-template-columns: repeat(3,1fr); gap: 8px; margin: 15px 0; }
+  .scores dt { font-size: 12px; min-height: 2.8em; }
+  .scores dd { font-size: clamp(20px, 6vw, 28px); }
+  #breakdown div { grid-template-columns: 100px 1fr; font-size: 13px; }
+  #results p { font-size: 13px; }
+}
+@media (max-width: 370px) {
+  .intro h1 { font-size: 18px; }
+  #mode { padding-inline: 8px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .intro { margin: 0 6px 5px; }
+  .intro h1 { font-size: 17px; }
+  .intro p { display: none; }
+  #mode { grid-row: 1; padding-block: 5px; }
+  #challenge { padding-block: 3px 8px; }
+  .prompt-line { margin: 0 0 5px; }
+  #word { font-size: 26px; }
+  #feedback { height: 45px; }
 }
